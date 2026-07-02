@@ -5,7 +5,9 @@ import { useEditorStore } from '../stores/editor'
 
 const store = useEditorStore()
 
-const controlsDisabled = computed(() => !store.source || store.cropMode)
+// Adjustments and filters stay live during cropping (the crop view reflects
+// them), so they only need a loaded image.
+const editingDisabled = computed(() => !store.source)
 
 const sliders = [
   { key: 'brightness', label: 'Brightness', icon: 'mdi-brightness-6' },
@@ -55,7 +57,7 @@ const cropLabel = computed(() => {
           prepend-icon="mdi-crop"
           size="small"
           variant="tonal"
-          :disabled="controlsDisabled"
+          :disabled="!store.source || store.cropMode"
           @click="store.cropMode = true"
         >
           {{ store.crop ? 'Adjust crop' : 'Crop' }}
@@ -83,7 +85,7 @@ const cropLabel = computed(() => {
             </span>
             <span class="d-flex align-center ga-1">
               <v-btn
-                v-if="store.adjust[s.key] !== 100 && !controlsDisabled"
+                v-if="store.adjust[s.key] !== 100 && !editingDisabled"
                 icon="mdi-restore"
                 size="x-small"
                 variant="text"
@@ -101,7 +103,7 @@ const cropLabel = computed(() => {
             color="primary"
             density="compact"
             hide-details
-            :disabled="controlsDisabled"
+            :disabled="editingDisabled"
           />
         </div>
       </div>
@@ -116,7 +118,7 @@ const cropLabel = computed(() => {
         density="comfortable"
         variant="outlined"
         class="d-flex"
-        :disabled="controlsDisabled"
+        :disabled="editingDisabled"
       >
         <v-btn
           v-for="name in FILTER_NAMES"

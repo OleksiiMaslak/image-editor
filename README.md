@@ -14,7 +14,7 @@ Open the printed URL (default `http://localhost:5173`). `npm run build` type-che
 ## Features
 
 - Upload via button or drag & drop onto the stage.
-- Crop with cropperjs (re-opening crop mode restores the applied crop box; "Remove" clears it).
+- Crop with cropperjs (re-opening crop mode restores the applied crop box; "Remove" clears it). The crop view shows the image with current adjustments/filter applied, and sliders stay live while cropping.
 - Live sliders for brightness / contrast / saturation (0–200 %, 100 % = neutral) with real-time preview and per-slider reset.
 - **Hold-to-compare**: press the compare button to see the untouched original; release to return.
 - Reset returns all operations to identity — the original is always intact.
@@ -78,7 +78,7 @@ Design of the shape:
 - **One ops object instead of an undo-log of deltas.** A day-sized scope: the task needs "reset + non-destructive", not history. The declarative object is trivially serializable and diffable; an undo stack can be layered on top later by snapshotting ops (they're tiny).
 - **CSS filter for preview / `ctx.filter` for export.** Guarantees preview↔export parity with zero duplicated math, and keeps sliders 60 fps on large images. Trade-off: `ctx.filter` is missing in Safari < 18 — covered by the pixel fallback, at the cost of one extra code path (kept small and spec-shaped).
 - **cropperjs v1 (1.6.x)** — battle-tested API, ships its own TS types, works on a plain `<img>` of the original. Its `getData()` conveniently returns the crop box in natural coordinates — exactly the model's unit. v2 is a different web-components architecture with less ecosystem mileage.
-- **Crop mode is modal**: while cropping, sliders/export are disabled and the cropper shows the *unfiltered* original. Keeps the semantics obvious (crop is defined against the original) and avoids filtering cropper UI chrome.
+- **WYSIWYG crop view**: while cropping, the current adjustments/filter are applied — as the same CSS filter string — to cropperjs's image clones (`.cropper-container img`), so you crop the image you are about to export, and the sliders stay live mid-crop. The crop rectangle itself is still stored in original-image pixels (adjustments are pointwise, so they commute with crop and the pipeline order is unaffected). Export stays disabled until the box is applied — an in-progress box isn't an operation yet.
 - **Preview canvas at natural resolution**, downscaled by CSS. Simple and artifact-free; trade-off is memory on very large images (a 50 MP photo allocates a 50 MP canvas). Good enough here; a capped-size preview raster would be the next step.
 - **PNG export only** — lossless, matches the print-prep spirit; JPEG quality options would be UI noise for this scope.
 - **Full Vuetify bundle** (no treeshaking plugin) and desktop-first layout (permanent right drawer) — deliberate simplicity for a test task; `vite-plugin-vuetify` and a responsive drawer are mechanical follow-ups.

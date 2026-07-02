@@ -237,6 +237,14 @@ function onDrop(event: DragEvent): void {
   max-height: 100%;
 }
 
+/* WYSIWYG crop: apply the current adjustments/filter to cropper's image
+   clones (the below image and the crop-box preview), so the user crops the
+   image they are going to export. Cropper's UI chrome (lines, handles, modal
+   shade) consists of spans/divs and stays unfiltered. */
+.stage__crop-area :deep(.cropper-container img) {
+  filter: v-bind(cssFilter);
+}
+
 .stage__crop-actions {
   display: flex;
   justify-content: center;

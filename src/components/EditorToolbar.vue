@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useDisplay } from 'vuetify'
 import { useEditorStore } from '../stores/editor'
 import UploadButton from './UploadButton.vue'
 
 const store = useEditorStore()
+
+// On phones the upload button collapses to an icon and the title is hidden.
+const { xs } = useDisplay()
 
 const canCompare = computed(() => !!store.source && store.hasEdits && !store.cropMode)
 
@@ -17,13 +21,15 @@ function stopComparing(): void {
     <template #prepend>
       <v-icon icon="mdi-image-edit-outline" />
     </template>
-    <v-app-bar-title>Image Editor</v-app-bar-title>
+    <v-app-bar-title class="d-none d-sm-block">Image Editor</v-app-bar-title>
 
     <template #append>
       <UploadButton
-        :label="store.source ? 'Replace image' : 'Upload image'"
-        prepend-icon="mdi-upload"
+        :label="xs ? undefined : store.source ? 'Replace image' : 'Upload image'"
+        :icon="xs ? 'mdi-upload' : undefined"
+        :prepend-icon="xs ? undefined : 'mdi-upload'"
         variant="text"
+        aria-label="Upload image"
       />
 
       <v-btn
@@ -35,6 +41,7 @@ function stopComparing(): void {
         @pointerup="stopComparing"
         @pointerleave="stopComparing"
         @pointercancel="stopComparing"
+        @contextmenu.prevent
       >
         <v-icon icon="mdi-compare" />
         <v-tooltip activator="parent" location="bottom">Hold to view original</v-tooltip>

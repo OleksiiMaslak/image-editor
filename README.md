@@ -20,6 +20,7 @@ Open the printed URL (default `http://localhost:5173`). `npm run build` type-che
 - Reset returns all operations to identity — the original is always intact.
 - Export as PNG, or PNG + a JSON "recipe" of the applied operations (bonus).
 - Bonus filter: greyscale / sepia.
+- Responsive: side drawer on desktop, bottom control panel on phones and portrait tablets.
 
 ## How the edits are modeled
 
@@ -81,7 +82,8 @@ Design of the shape:
 - **WYSIWYG crop view**: while cropping, the current adjustments/filter are applied — as the same CSS filter string — to cropperjs's image clones (`.cropper-container img`), so you crop the image you are about to export, and the sliders stay live mid-crop. The crop rectangle itself is still stored in original-image pixels (adjustments are pointwise, so they commute with crop and the pipeline order is unaffected). Export stays disabled until the box is applied — an in-progress box isn't an operation yet.
 - **Preview canvas at natural resolution**, downscaled by CSS. Simple and artifact-free; trade-off is memory on very large images (a 50 MP photo allocates a 50 MP canvas). Good enough here; a capped-size preview raster would be the next step.
 - **PNG export only** — lossless, matches the print-prep spirit; JPEG quality options would be UI noise for this scope.
-- **Full Vuetify bundle** (no treeshaking plugin) and desktop-first layout (permanent right drawer) — deliberate simplicity for a test task; `vite-plugin-vuetify` and a responsive drawer are mechanical follow-ups.
+- **Full Vuetify bundle** (no treeshaking plugin) — deliberate simplicity for a test task; `vite-plugin-vuetify` is a mechanical follow-up.
+- **Responsive layout without duplicated UI**: ≥ 960 px the controls live in a permanent side drawer; below that the same `AdjustmentsPanel` renders in a scrollable bottom panel (capped at 45% of the viewport so the preview stays dominant), switching to a two-column grid on portrait tablets. The toolbar collapses to icons on phones.
 - Exporting "image + recipe" triggers two downloads from one click; browsers may ask to allow multiple downloads once.
 
 ## Bonus status

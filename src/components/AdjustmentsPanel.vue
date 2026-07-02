@@ -38,14 +38,14 @@ const cropLabel = computed(() => {
 </script>
 
 <template>
-  <div class="pa-4 d-flex flex-column ga-6">
-    <div v-if="store.source">
+  <div class="panel">
+    <div v-if="store.source" class="panel__info">
       <div class="text-subtitle-2 text-truncate">{{ store.source.name }}</div>
       <div class="text-caption text-medium-emphasis">
         Original {{ store.source.naturalWidth }} × {{ store.source.naturalHeight }} px
       </div>
     </div>
-    <div v-else class="text-body-2 text-medium-emphasis">
+    <div v-else class="panel__info text-body-2 text-medium-emphasis">
       Upload an image to start editing.
     </div>
 
@@ -135,6 +135,28 @@ const cropLabel = computed(() => {
 </template>
 
 <style scoped>
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px;
+}
+
+/* Portrait tablets show the panel under the stage — use the width. */
+@media (min-width: 600px) and (max-width: 959.98px) {
+  .panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+    row-gap: 20px;
+    align-items: start;
+  }
+
+  .panel__info {
+    grid-column: 1 / -1;
+  }
+}
+
 .value-readout {
   min-width: 40px;
   text-align: right;

@@ -257,4 +257,16 @@ function onDrop(event: DragEvent): void {
   justify-content: center;
   gap: 8px;
 }
+
+/* Tighter spacing on phones — every pixel of preview counts. */
+@media (max-width: 599.98px) {
+  .stage__preview {
+    padding: 12px;
+  }
+
+  .stage__crop {
+    padding: 12px;
+    gap: 8px;
+  }
+}
 </style>

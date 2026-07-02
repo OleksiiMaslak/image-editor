@@ -229,6 +229,9 @@ function onDrop(event: DragEvent): void {
 .stage__crop-area {
   flex: 1;
   min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .stage__crop-img {
@@ -240,7 +243,11 @@ function onDrop(event: DragEvent): void {
 /* WYSIWYG crop: apply the current adjustments/filter to cropper's image
    clones (the below image and the crop-box preview), so the user crops the
    image they are going to export. Cropper's UI chrome (lines, handles, modal
-   shade) consists of spans/divs and stays unfiltered. */
+   shade) consists of spans/divs and stays unfiltered.
+   The source img must carry the same filter: it stays visible for the few
+   frames before cropperjs finishes building its DOM and hides it
+   (.cropper-hidden), and an unfiltered source would flash the original. */
+.stage__crop-img,
 .stage__crop-area :deep(.cropper-container img) {
   filter: v-bind(cssFilter);
 }

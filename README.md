@@ -2,14 +2,19 @@
 
 A small browser-based image editor: upload → crop → adjust (brightness / contrast / saturation) → filter → export. Built with **Vue 3, Vuetify 3, Pinia, TypeScript** and cropperjs.
 
+**▶ Live demo (installable PWA): https://oleksiimaslak.github.io/image-editor-pwa/**
+
 ## Quick start
 
 ```bash
 npm i
-npm run dev
+npm run dev      # dev server
+npm test         # run the unit tests (Vitest)
+npm run build    # type-check (vue-tsc) + production build (also generates the service worker)
+npm run preview  # serve the production build locally
 ```
 
-Open the printed URL (default `http://localhost:5173`). `npm run build` type-checks (vue-tsc) and produces a production build.
+Open the printed URL (default `http://localhost:5173`).
 
 ## Features
 
@@ -21,6 +26,26 @@ Open the printed URL (default `http://localhost:5173`). `npm run build` type-che
 - Export as PNG, or PNG + a JSON "recipe" of the applied operations (bonus).
 - Bonus filter: greyscale / sepia.
 - Responsive: side drawer on desktop, bottom control panel on phones and portrait tablets.
+
+## Progressive Web App
+
+The app is an installable, offline-capable PWA (via `vite-plugin-pwa` / Workbox):
+
+- **Installable** — a web manifest ([generated from `vite.config.ts`](vite.config.ts)) with maskable icons; browsers offer "Install app" / "Add to Home Screen".
+- **Works offline** — a service worker precaches the app shell and assets (`registerType: 'autoUpdate'`, so a new deploy silently updates on next load).
+- Because every edit is pure client-side canvas work, once the shell is cached the whole editor runs with no network at all.
+
+The `base` path in `vite.config.ts` is set to `/image-editor-pwa/` for GitHub Pages; override it with the `BASE_PATH` env var for a different host (e.g. `BASE_PATH=/ npm run build`).
+
+## Tests
+
+Unit tests run on **Vitest** (`npm test`), covering the non-destructive core:
+
+- `src/utils/filters.test.ts` — the filter-string builder and the Safari pixel-math fallback (greyscale collapses channels, brightness/contrast/saturation math, 0–255 clamping, alpha untouched).
+- `src/utils/replay.test.ts` — the recipe → ops reconstruction (the executable spec of the JSON format).
+- `src/stores/editor.test.ts` — the Pinia store: initial state, `setCrop`/`reset`, `hasEdits`/`cssFilter`/`recipe` derivations, and the non-image load error path (jsdom environment).
+
+Pure logic runs in Node; DOM-dependent suites opt into jsdom with a `// @vitest-environment jsdom` pragma. CI ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) runs the tests and the build before every deploy.
 
 ## How the edits are modeled
 
@@ -101,4 +126,6 @@ src/
   utils/replay.ts        # recipe → ops → render (executable spec of the recipe)
   components/            # toolbar, stage (preview + cropperjs), sliders panel
   plugins/vuetify.ts
+  *.test.ts              # Vitest unit tests, colocated with the code they cover
+.github/workflows/       # CI: test + build + deploy to GitHub Pages
 ```
